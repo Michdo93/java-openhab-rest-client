@@ -65,7 +65,11 @@ public class OpenHABClient {
     // ── Login ─────────────────────────────────────────────────────────────────
 
     public void login() {
-        isCloud = "https://myopenhab.org".equals(baseUrl);
+        isCloud = baseUrl.contains("myopenhab.org");
+        if (isCloud) {
+            isLoggedIn = true;
+            return;
+        }
         try {
             HttpURLConnection conn = openConnection("GET", "/rest", null, null);
             int code = conn.getResponseCode();
