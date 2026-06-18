@@ -19,9 +19,9 @@ package io.github.michdo93.openhab;
 public class OpenHABClientTest {
 
     // ── Konfiguration ─────────────────────────────────────────────────────────
-    private static final String URL      = "http://127.0.0.1:8080";
-    private static final String USERNAME = "openhab";
-    private static final String PASSWORD = "habopen";
+    private static final String URL      = "https://home.myopenhab.org";
+    private static final String USERNAME = "smarthome@informatik.hs-furtwangen.de";
+    private static final String PASSWORD = "Hg7&6zhS4";
     private static final String TOKEN    = null; // Alternative: Token statt Basic Auth
 
     // ── Testvariablen ─────────────────────────────────────────────────────────

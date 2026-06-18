@@ -5,7 +5,7 @@
 
     <groupId>io.github.michdo93</groupId>
     <artifactId>java-openhab-rest-client</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packaging>jar</packaging>
 
     <name>java-openhab-rest-client</name>
@@ -60,7 +60,7 @@
                         </manifest>
                         <manifestEntries>
                             <Implementation-Title>java-openhab-rest-client</Implementation-Title>
-                            <Implementation-Version>1.0.0</Implementation-Version>
+                            <Implementation-Version>1.0.1</Implementation-Version>
                         </manifestEntries>
                     </archive>
                 </configuration>
