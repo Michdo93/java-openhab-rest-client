@@ -395,7 +395,7 @@ public class OpenHABClientTest {
 
         // ── Zusammenfassung ───────────────────────────────────────────────────
         System.out.printf("%n%s%s%s%n", BOLD, "═".repeat(55), RESET);
-        System.out.printf("  Ergebnis: %d Tests   %s%s%d bestanden%s   %s%d fehlgeschlagen%s%n",
+        System.out.printf("  Ergebnis: %s Tests   %s%s%s bestanden   %s%s fehlgeschlagen%s%n",
                 total,
                 GREEN + BOLD, passed, RESET,
                 failed > 0 ? RED + BOLD : "", failed, RESET);
