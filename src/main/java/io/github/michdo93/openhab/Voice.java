@@ -1,150 +1,498 @@
 package io.github.michdo93.openhab;
 
+import java.util.List;
 import java.util.Map;
-import static io.github.michdo93.openhab.OpenHABClient.headers;
-import static io.github.michdo93.openhab.OpenHABClient.params;
 
-/** openHAB Voice REST API – /rest/voice */
+/**
+ * <p>Generated from Voice.py of python-openhab-rest-client (tools/py2java.py).
+ */
+@SuppressWarnings({"unused", "unchecked"})
 public class Voice {
 
     private final OpenHABClient client;
 
-    public Voice(OpenHABClient client) { this.client = client; }
-
-    // ── Voices ────────────────────────────────────────────────────────────────
-
-    /** GET /rest/voice/voices */
-    public Object getVoices() throws OpenHABException {
-        return client.get("/voice/voices", headers("Accept", "application/json"), null);
+    /**
+     * Initializes the Voice class with an OpenHABClient object.
+     *
+     * @param client an instance of OpenHABClient that is used for REST-API communication
+     */
+    public Voice(OpenHABClient client) {
+        this.client = client;
     }
-
-    /** GET /rest/voice/defaultvoice */
-    public Object getDefaultVoice() throws OpenHABException {
-        return client.get("/voice/defaultvoice", headers("Accept", "application/json"), null);
-    }
-
-    // ── Text-to-Speech ────────────────────────────────────────────────────────
 
     /**
-     * POST /rest/voice/say
-     * Speak text through the given audio sink.
+     * Gets the default voice.
      *
-     * @param text      text to speak
-     * @param voiceId   TTS voice id (may be null → default)
-     * @param sinkId    audio sink id (may be null → default)
-     * @param volume    volume 0–100 (may be null)
+     * @return A dictionary with the details of the default voice.
      */
-    public Object say(String text, String voiceId,
-                       String sinkId, Integer volume) throws OpenHABException {
-        return client.post("/voice/say",
-                headers("Content-Type", "text/plain"),
-                text,
-                params("voiceid", voiceId,
-                       "sinkid",  sinkId,
-                       "volume",  volume != null ? String.valueOf(volume) : null));
+    public Object getDefaultVoice(String language) {
+        Object response = null, status_code = null;
+        try {
+            response = this.client.get("/voice/defaultvoice", Py.m(Py.dict("Accept", "application/json", "Accept-Language", language)), null);
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (Py.eq(status_code, 404)) {
+                return Py.dict("error", "No default voice was found.");
+            } else {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        } else if (Py.eq(status_code, 404)) {
+            return Py.dict("error", "No default voice was found.");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
     }
 
-    /** Convenience – speak with defaults. */
-    public Object say(String text) throws OpenHABException {
-        return say(text, null, null, null);
+    /** Like {@link #getDefaultVoice(String)} with default values for the remaining parameters. */
+    public Object getDefaultVoice() {
+        return getDefaultVoice(null);
     }
 
-    // ── Interpreters ──────────────────────────────────────────────────────────
+    /**
+     * Start dialog processing for a given audio source.
+     *
+     * @param sourceID: The ID of the audio source.
+     * @param ksID: The ID of the keyword spotter (optional).
+     * @param sttID: The ID of the speech-to-text system (optional).
+     * @param ttsID: The ID of the text-to-speech system (optional).
+     * @param voiceID: The ID of the voice (optional).
+     * @param hliIDs: A comma-separated list of interpreter IDs (optional).
+     * @param sinkID: The ID of the audio output (optional).
+     * @param keyword: The keyword used to start the dialog (optional).
+     * @param listeningItem: The name of the item to listen to (optional).
+     * @param language: The language for the request (optional).
+     *
+     * @return The response from the server.
+     */
+    public Object startDialog(String sourceID, String ksID, String sttID, String ttsID, String voiceID, String hliIDs, String sinkID, String keyword, String listeningItem, String language) {
+        Object response = null, status_code = null;
+        try {
+            response = this.client.post("/voice/dialog/start", Py.m((Py.truthy(language) ? (Object) Py.dict("Accept-Language", language) : (Object) Py.dict())), null, Py.m(Py.dict("sourceId", sourceID, "ksId", ksID, "sttId", sttID, "ttsId", ttsID, "voiceId", voiceID, "hliIds", hliIDs, "sinkId", sinkID, "keyword", keyword, "listeningItem", listeningItem)));
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (Py.eq(status_code, 400)) {
+                return Py.dict("error", "Services are missing or language is not supported by services or dialog processing is already started for the audio source.");
+            } else {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        } else if (Py.eq(status_code, 400)) {
+            return Py.dict("error", "Services are missing or language is not supported by services or dialog processing is already started for the audio source.");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
+    }
 
-    /** GET /rest/voice/interpreters */
-    public Object getInterpreters() throws OpenHABException {
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID) {
+        return startDialog(sourceID, null, null, null, null, null, null, null, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID) {
+        return startDialog(sourceID, ksID, null, null, null, null, null, null, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID, String sttID) {
+        return startDialog(sourceID, ksID, sttID, null, null, null, null, null, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID, String sttID, String ttsID) {
+        return startDialog(sourceID, ksID, sttID, ttsID, null, null, null, null, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID, String sttID, String ttsID, String voiceID) {
+        return startDialog(sourceID, ksID, sttID, ttsID, voiceID, null, null, null, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID, String sttID, String ttsID, String voiceID, String hliIDs) {
+        return startDialog(sourceID, ksID, sttID, ttsID, voiceID, hliIDs, null, null, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID, String sttID, String ttsID, String voiceID, String hliIDs, String sinkID) {
+        return startDialog(sourceID, ksID, sttID, ttsID, voiceID, hliIDs, sinkID, null, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID, String sttID, String ttsID, String voiceID, String hliIDs, String sinkID, String keyword) {
+        return startDialog(sourceID, ksID, sttID, ttsID, voiceID, hliIDs, sinkID, keyword, null, null);
+    }
+
+    /** Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)} with default values for the remaining parameters. */
+    public Object startDialog(String sourceID, String ksID, String sttID, String ttsID, String voiceID, String hliIDs, String sinkID, String keyword, String listeningItem) {
+        return startDialog(sourceID, ksID, sttID, ttsID, voiceID, hliIDs, sinkID, keyword, listeningItem, null);
+    }
+
+    /**
+     * Like {@link #startDialog(String, String, String, String, String, String, String, String, String, String)}, the optional parameters given by name,
+     * e.g. {@code Map.of("ksID", …)}. Allowed: ksID, sttID, ttsID, voiceID, hliIDs, sinkID, keyword, listeningItem, language.
+     */
+    public Object startDialog(String sourceID, Map<String, ?> options) {
+        Py.checkOptions(options, "startDialog", "ksID", "sttID", "ttsID", "voiceID", "hliIDs", "sinkID", "keyword", "listeningItem", "language");
+        return startDialog(sourceID, Py.opt(options, "ksID", String.class), Py.opt(options, "sttID", String.class), Py.opt(options, "ttsID", String.class), Py.opt(options, "voiceID", String.class), Py.opt(options, "hliIDs", String.class), Py.opt(options, "sinkID", String.class), Py.opt(options, "keyword", String.class), Py.opt(options, "listeningItem", String.class), Py.opt(options, "language", String.class));
+    }
+
+    /**
+     * Stop dialog processing for a given audio source.
+     *
+     * @param sourceID: The ID of the audio source.
+     * @return The response from the server.
+     */
+    public Object stopDialog(String sourceID) {
+        Object response = null, status_code = null;
+        try {
+            response = this.client.post("/voice/dialog/stop", null, null, Py.m(Py.dict("sourceId", sourceID)));
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (Py.eq(status_code, 405)) {
+                return Py.dict("error", "No dialog processing is started for the audio source.");
+            } else if (Py.eq(status_code, 404)) {
+                return Py.dict("error", "No audio source was found.");
+            } else {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        } else if (Py.eq(status_code, 404)) {
+            return Py.dict("error", "No audio source was found.");
+        } else if (Py.eq(status_code, 400)) {
+            return Py.dict("error", "No dialog processing is started for the audio source.");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
+    }
+
+    /**
+     * Get the list of all interpreters.
+     *
+     * @param language: The language for the request (optional).
+     *
+     * @return A list of interpreters if successful.
+     */
+    public Object getInterpreters(String language) {
+        Object headers = null, response = null, status_code = null;
+        headers = Py.dict("Accept", "application/json");
+        if (Py.truthy(language)) {
+            Py.set(headers, "Accept-Language", language);
+        }
+        try {
+            response = this.client.get("/voice/interpreters", Py.m(headers), null);
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (!Py.eq(status_code, 200)) {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
+    }
+
+    /** Like {@link #getInterpreters(String)} with default values for the remaining parameters. */
+    public Object getInterpreters() {
         return getInterpreters(null);
     }
 
-    public Object getInterpreters(String language) throws OpenHABException {
-        Map<String, String> h = headers("Accept", "application/json");
-        if (language != null) h.put("Accept-Language", language);
-        return client.get("/voice/interpreters", h, null);
+    /**
+     * Sends a text to the default human language interpreter.
+     *
+     * @param text: The text to be interpreted.
+     * @param language: The language of the text.
+     * @param IDs: A list of interpreter IDs (optional).
+     *
+     * @return The response from the server.
+     */
+    public Object interpretText(String text, String language) {
+        Object headers = null, response = null, status_code = null;
+        headers = Py.dict("Content-Type", "text/plain", "Accept", "text/plain");
+        if (Py.truthy(language)) {
+            Py.set(headers, "Accept-Language", language);
+        }
+        try {
+            response = this.client.post("/voice/interpreters", Py.m(headers), text, null);
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (Py.eq(status_code, 400)) {
+                return Py.dict("error", ("Interpretation exception occurs: " + Py.str(Py.str(err))));
+            } else if (Py.eq(status_code, 404)) {
+                return Py.dict("error", "No human language interpreter was found.");
+            } else {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        } else if (Py.eq(status_code, 404)) {
+            return Py.dict("error", "No human language interpreter was found.");
+        } else if (Py.eq(status_code, 400)) {
+            return Py.dict("error", "Interpretation exception occurs.");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
     }
 
-    /** GET /rest/voice/interpreters/{hliId} */
-    public Object getInterpreter(String hliId) throws OpenHABException {
-        return getInterpreter(hliId, null);
-    }
-
-    public Object getInterpreter(String hliId, String language) throws OpenHABException {
-        Map<String, String> h = headers("Accept", "application/json");
-        if (language != null) h.put("Accept-Language", language);
-        return client.get("/voice/interpreters/" + hliId, h, null);
+    /** Like {@link #interpretText(String, String)} with default values for the remaining parameters. */
+    public Object interpretText(String text) {
+        return interpretText(text, null);
     }
 
     /**
-     * POST /rest/voice/interpreters
-     * Send a text to all available HLIs and return the first non-null result.
+     * Gets a single interpreter.
+     *
+     * @param interpreterID: The ID of the interpreter.
+     * @param language: The language for the request (optional).
+     *
+     * @return The details of the interpreter.
      */
-    public Object interpret(String text) throws OpenHABException {
-        return interpret(text, null, null);
+    public Object getInterpreter(String interpreterID, String language) {
+        Object headers = null, response = null, status_code = null;
+        headers = Py.dict("Accept", "application/json");
+        if (Py.truthy(language)) {
+            Py.set(headers, "Accept-Language", language);
+        }
+        try {
+            response = this.client.get(("/voice/interpreters/" + Py.str(interpreterID)), Py.m(headers), null);
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (Py.eq(status_code, 404)) {
+                return Py.dict("error", "Interpreter not found.");
+            } else {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        } else if (Py.eq(status_code, 404)) {
+            return Py.dict("error", "Interpreter not found.");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
     }
 
-    public Object interpret(String text, String hliIds, String language) throws OpenHABException {
-        Map<String, String> h = headers("Content-Type", "text/plain", "Accept", "text/plain");
-        if (language != null) h.put("Accept-Language", language);
-        return client.post("/voice/interpreters",
-                h, text, params("ids", hliIds));
+    /** Like {@link #getInterpreter(String, String)} with default values for the remaining parameters. */
+    public Object getInterpreter(String interpreterID) {
+        return getInterpreter(interpreterID, null);
     }
 
     /**
-     * POST /rest/voice/interpreters/{hliId}
-     * Send a text to a specific HLI.
+     * Sends a text to a given human language interpreter(s).
+     *
+     * @param text: The text to be interpreted.
+     * @param language: The language of the text.
+     * @param IDs: A list of interpreter IDs.
+     *
+     * @return The response from the server.
      */
-    public Object interpret(String hliId, String text, String language,
-                             boolean accept) throws OpenHABException {
-        Map<String, String> h = headers("Content-Type", "text/plain", "Accept", "text/plain");
-        if (language != null) h.put("Accept-Language", language);
-        return client.post("/voice/interpreters/" + hliId, h, text, null);
+    public Object interpretTextBatch(String text, List<?> IDs, String language) {
+        Object headers = null, response = null, status_code = null;
+        headers = Py.dict("Content-Type", "text/plain", "Accept", "text/plain");
+        if (Py.truthy(language)) {
+            Py.set(headers, "Accept-Language", language);
+        }
+        try {
+            response = this.client.post(("/voice/interpreters/" + Py.str(Py.join(",", IDs))), Py.m(headers), text, null);
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (Py.eq(status_code, 400)) {
+                return Py.dict("error", ("Interpretation exception occurs: " + Py.str(Py.str(err))));
+            } else if (Py.eq(status_code, 404)) {
+                return Py.dict("error", "No human language interpreter was found.");
+            } else {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        } else if (Py.eq(status_code, 404)) {
+            return Py.dict("error", "No human language interpreter was found.");
+        } else if (Py.eq(status_code, 400)) {
+            return Py.dict("error", "Interpretation exception occurs.");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
     }
 
-    // ── Dialog ────────────────────────────────────────────────────────────────
-
-    /** GET /rest/voice/dialogs */
-    public Object getDialogs() throws OpenHABException {
-        return client.get("/voice/dialogs", headers("Accept", "application/json"), null);
+    /** Like {@link #interpretTextBatch(String, List, String)} with default values for the remaining parameters. */
+    public Object interpretTextBatch(String text, List<?> IDs) {
+        return interpretTextBatch(text, IDs, null);
     }
 
     /**
-     * POST /rest/voice/dialogs/start
-     * Start a dialog processing loop.
+     * Executes a simple dialog sequence without keyword spotting for a given audio source.
+     *
+     * @param sourceID: The ID of the audio source.
+     * @param sttID: The ID of the speech-to-text system.
+     * @param ttsID: The ID of the text-to-speech system.
+     * @param voiceID: The ID of the voice.
+     * @param hliIDs: A list of interpreter IDs (optional).
+     * @param sinkID: The ID of the audio output (optional).
+     * @param listeningItem: The name of the item to listen to (optional).
+     * @param language: The language for the request (optional).
+     *
+     * @return The response from the server.
      */
-    public Object startDialog(String sourceId, String ksId, String sttId,
-                               String ttsId, String voiceId, String hliIds,
-                               String sinkId, String keyword,
-                               String listeningItem) throws OpenHABException {
-        return client.post("/voice/dialogs/start", null, null,
-                params("sourceId",      sourceId,
-                       "ksId",          ksId,
-                       "sttId",         sttId,
-                       "ttsId",         ttsId,
-                       "voiceId",       voiceId,
-                       "hliIds",        hliIds,
-                       "sinkId",        sinkId,
-                       "keyword",       keyword,
-                       "listeningItem", listeningItem));
+    public Object listenAndAnswer(String sourceID, String sttID, String ttsID, String voiceID, List<?> hliIDs, String sinkID, String listeningItem, String language) {
+        Object response = null, status_code = null;
+        try {
+            response = this.client.post("/voice/listenandanswer", Py.m((Py.truthy(language) ? (Object) Py.dict("Accept-Language", language) : (Object) Py.dict())), null, Py.m(Py.dict("sourceId", sourceID, "sttId", sttID, "ttsId", ttsID, "voiceId", voiceID, "hliIds", (Py.truthy(hliIDs) ? (Object) Py.join(",", hliIDs) : (Object) null), "sinkId", sinkID, "listeningItem", listeningItem)));
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (Py.eq(status_code, 400)) {
+                return Py.dict("error", "Services are missing or language is not supported by services or dialog processing is already started for the audio source.");
+            } else if (Py.eq(status_code, 404)) {
+                return Py.dict("error", "One of the given ids is wrong.");
+            } else {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        } else if (Py.eq(status_code, 404)) {
+            return Py.dict("error", "One of the given ids is wrong.");
+        } else if (Py.eq(status_code, 400)) {
+            return Py.dict("error", "Services are missing or language is not supported by services or dialog processing is already started for the audio source.");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
     }
 
-    /** POST /rest/voice/dialogs/stop */
-    public Object stopDialog(String sourceId) throws OpenHABException {
-        return client.post("/voice/dialogs/stop", null, null, params("sourceId", sourceId));
+    /** Like {@link #listenAndAnswer(String, String, String, String, List, String, String, String)} with default values for the remaining parameters. */
+    public Object listenAndAnswer(String sourceID, String sttID, String ttsID, String voiceID, List<?> hliIDs, String sinkID, String listeningItem) {
+        return listenAndAnswer(sourceID, sttID, ttsID, voiceID, hliIDs, sinkID, listeningItem, null);
     }
 
     /**
-     * POST /rest/voice/listenandanswer
-     * Trigger a single listening session.
+     * Speaks a given text with a given voice through the given audio sink.
+     *
+     * @param text: The text to be spoken.
+     * @param voiceID: The ID of the voice.
+     * @param sinkID: The ID of the audio output.
+     * @param volume: The volume level (default: 100).
+     *
+     * @return The response from the server.
      */
-    public Object listenAndAnswer(String sourceId, String sttId, String ttsId,
-                                   String voiceId, String hliIds,
-                                   String sinkId, String listeningItem) throws OpenHABException {
-        return client.post("/voice/listenandanswer", null, null,
-                params("sourceId",      sourceId,
-                       "sttId",         sttId,
-                       "ttsId",         ttsId,
-                       "voiceId",       voiceId,
-                       "hliIds",        hliIds,
-                       "sinkId",        sinkId,
-                       "listeningItem", listeningItem));
+    public Object sayText(String text, String voiceID, String sinkID, String volume) {
+        if (volume == null) {
+            volume = "100";
+        }
+        Object response = null, status_code = null;
+        try {
+            response = this.client.post("/voice/say", Py.m(Py.dict("Content-Type", "text/plain")), text, Py.m(Py.dict("voiceid", voiceID, "sinkid", sinkID, "volume", volume)));
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (!Py.eq(status_code, 200)) {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
+    }
+
+    /** Like {@link #sayText(String, String, String, String)} with default values for the remaining parameters. */
+    public Object sayText(String text, String voiceID, String sinkID) {
+        return sayText(text, voiceID, sinkID, null);
+    }
+
+    /**
+     * Get the list of all voices.
+     *
+     * @return A list of voices if successful.
+     */
+    public Object getVoices(String language) {
+        Object response = null, status_code = null;
+        try {
+            response = this.client.get("/voice/voices", Py.m(Py.dict("Accept", "application/json", "Accept-Language", language)), null);
+            if (Py.isStatus(response)) {
+                status_code = Py.get(response, "status");
+            } else {
+                return response;
+            }
+        } catch (OpenHABHTTPError err) {
+            status_code = err.status;
+            if (!Py.eq(status_code, 200)) {
+                return Py.dict("error", ("HTTP error " + Py.str(status_code) + ": " + Py.str(Py.str(err))));
+            }
+        } catch (OpenHABRequestException err) {
+            return Py.dict("error", ("Request error: " + Py.str(Py.str(err))));
+        }
+        if (Py.eq(status_code, 200)) {
+            return Py.dict("message", "OK");
+        }
+        return Py.dict("error", ("Unexpected response: " + Py.str(status_code)));
+    }
+
+    /** Like {@link #getVoices(String)} with default values for the remaining parameters. */
+    public Object getVoices() {
+        return getVoices(null);
     }
 }
